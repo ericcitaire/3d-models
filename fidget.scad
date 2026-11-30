@@ -42,7 +42,7 @@ module fillet() {
     r = 18.5;
     h = height;
     f = 13;
-    translate([0, 0, h / 2]) scale([1, 1, 1]) sphere(r = r * 1.4, h = f);
+    #translate([0, 0, h / 2]) scale([1, 1, 1.2]) sphere(r = r * 1.3, h = f);
 }
 
 
@@ -55,12 +55,12 @@ module donut() {
         circle(r = r);
     }
 }
-/*
+
 color("red") intersection() {
     fillet();
     spiral(-.7);
 }
-*/
+
 color("yellow") difference() {
     c = 1.2;
     union() {
