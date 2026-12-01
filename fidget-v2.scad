@@ -6,6 +6,13 @@
 $fn = $preview ? 20 : 100;
 height = 50;
 
+// --- Export selection ------------------------------------------------------
+// "all" -> body + shell  (fidget-v2.stl)
+// "in"  -> body only     (fidget-v2_in.stl)
+// "out" -> shell only    (fidget-v2_out.stl)
+// Override from the command line, e.g. -D 'part="in"'.
+part = "all";
+
 // Shared flower profile (single source of truth)
 petal_count    = 8;
 petal_distance = 15;
@@ -153,5 +160,13 @@ module fidget_shell() {
         }
 }
 
-fidget_body();
-fidget_shell();
+if (part == "all") {
+    fidget_body();
+    fidget_shell();
+} else if (part == "in") {
+    fidget_body();
+} else if (part == "out") {
+    fidget_shell();
+} else {
+    echo(str("WARNING: unknown part '", part, "' (expected \"all\", \"in\" or \"out\")"));
+}
