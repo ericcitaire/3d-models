@@ -9,7 +9,7 @@ height = 50;
 // Shared flower profile (single source of truth)
 petal_count    = 8;
 petal_distance = 15;
-petal_radius   = 4.8;
+petal_radius   = 4.5;
 petal_width    = 2.5;
 
 // ===========================================================================
@@ -71,7 +71,7 @@ module rounded_flower(
 module spiral(
     shrink       = 0,
     total_height = height,
-    twist        = -220,
+    twist        = -300,
     expand       = 0.1,
     petals       = petal_count,
     distance     = petal_distance,
@@ -93,7 +93,7 @@ module spiral(
 
 // Clipping ellipsoid (not a true fillet).
 module fillet(
-    radius       = 19,
+    radius       = 20,
     total_height = height,
     z_stretch    = 1.2,
     sphere_scale = 1.25
@@ -106,7 +106,7 @@ module fillet(
 // Clipping torus.
 module donut(
     total_height = height,
-    ring_radius  = 41,
+    ring_radius  = 39,
     tube_ratio   = 1.75
 ) {
     tube_radius = total_height / tube_ratio;
@@ -120,7 +120,7 @@ module donut(
 // Chamfered cylindrical shell.
 module outer_shell(
     chamfer      = 1.5,
-    radius       = 22,
+    radius       = 21,
     total_height = height
 ) {
     union() {
