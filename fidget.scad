@@ -4,13 +4,14 @@ height = 50;
 module flower() {
     n = 8;
     s = 15;
-    r = 3.6;
-    w = 0.1;
+    r = 4.5;
+    w = 2.5;
     for (i = [0 : n - 1]) {
         translate([sin(360 * i / n) * s, cos(360 * i / n) * s, 0 ])
         circle(r);
         rotate(360 * i / n) square([s * 2, w], center = true);
     }
+    circle(r);
 }
 
 module rounded_flower() {
@@ -19,9 +20,9 @@ module rounded_flower() {
         minkowski() {
             difference() {
                 circle(30);
-                offset(2) flower();
+                offset(1) flower();
             }
-            circle(.5);
+            circle(1);
         }
     }
 }
@@ -39,19 +40,18 @@ module spiral(o = 0) {
 }
 
 module fillet() {
-    r = 18.5;
+    r = 20;
     h = height;
-    f = 13;
-    #translate([0, 0, h / 2]) scale([1, 1, 1.2]) sphere(r = r * 1.3, h = f);
+    translate([0, 0, h / 2]) scale([1, 1, 1.2]) sphere(r = r * 1.25);
 }
 
 
 module donut() {
     h = height;
-    r = h / 2;
-    translate([0, 0, r])
+    r = h / 1.75;
+    translate([0, 0, h / 2])
     rotate_extrude() {
-    translate([36, 0, 0])
+    translate([39, 0, 0])
         circle(r = r);
     }
 }
@@ -60,14 +60,16 @@ color("red") intersection() {
     fillet();
     spiral(-.7);
 }
-
+/*
 color("yellow") difference() {
-    c = 1.2;
+    c = 1.5;
+    r = 21;
     union() {
-        cylinder(r1 = 25 - c, r2 = 25, h = c);
-        translate([0, 0, c]) cylinder(r = 25, h = height - c * 2);
-        translate([0, 0, height - c]) cylinder(r1 = 25, r2 = 25 - c, h = c);
+        cylinder(r1 = r - c, r2 = r, h = c);
+        translate([0, 0, c]) cylinder(r = r, h = height - c * 2);
+        translate([0, 0, height - c]) cylinder(r1 = r, r2 = r - c, h = c);
     }
     donut();
     spiral();
 }
+*/
