@@ -1,75 +1,157 @@
+// ===========================================================================
+// Fidget: twisted flower inside an ellipsoid
+// ===========================================================================
+
+// --- Global settings -------------------------------------------------------
 $fn = $preview ? 20 : 100;
 height = 50;
 
-module flower() {
-    n = 8;
-    s = 15;
-    r = 4.5;
-    w = 2.5;
-    for (i = [0 : n - 1]) {
-        translate([sin(360 * i / n) * s, cos(360 * i / n) * s, 0 ])
-        circle(r);
-        rotate(360 * i / n) square([s * 2, w], center = true);
+// Shared flower profile (single source of truth)
+petal_count    = 8;
+petal_distance = 15;
+petal_radius   = 4.5;
+petal_width    = 2.5;
+
+// ===========================================================================
+// 2D profiles
+// ===========================================================================
+
+// Flower: one circle per petal + square spokes, plus a central core.
+module flower(
+    petals   = petal_count,
+    distance = petal_distance,
+    radius   = petal_radius,
+    width    = petal_width
+) {
+    for (i = [0 : petals - 1]) {
+        theta       = 360 * i / petals;
+        petal_angle = (90 - theta) % 360;
+
+        translate([sin(theta) * distance, cos(theta) * distance, 0])
+            circle(radius);
+
+        // The square is aligned with the petal axis.
+        rotate(petal_angle)
+            square([distance * 2, width], center = true);
     }
-    circle(r);
+
+    circle(radius);
 }
 
-module rounded_flower() {
+// Rounded flower: morphological closing (dilation then erosion).
+// clip_radius is just a clipping disk, not the flower radius.
+module rounded_flower(
+    clip_radius = 30,
+    dilation    = 1,
+    erosion     = 1,
+    petals      = petal_count,
+    distance    = petal_distance,
+    radius      = petal_radius,
+    width       = petal_width
+) {
     difference() {
-        circle(30);
+        circle(clip_radius);
+
         minkowski() {
             difference() {
-                circle(30);
-                offset(1) flower();
+                circle(clip_radius);
+                offset(dilation)
+                    flower(petals, distance, radius, width);
             }
-            circle(1);
+            circle(erosion);
         }
     }
 }
 
+// ===========================================================================
+// 3D parts
+// ===========================================================================
 
-module spiral(o = 0) {
-    n = 8;
-    s = 15;
-    w = 1;
-    linear_extrude(height = height, twist = -300)
-    minkowski() {
-        offset(o) rounded_flower();
-        circle(.1);
-    }
+// Twisted extrusion of the profile, with a slight shrink/expand.
+module spiral(
+    shrink       = 0,
+    total_height = height,
+    twist        = -300,
+    expand       = 0.1,
+    petals       = petal_count,
+    distance     = petal_distance,
+    radius       = petal_radius,
+    width        = petal_width
+) {
+    linear_extrude(height = total_height, twist = twist)
+        minkowski() {
+            offset(shrink)
+                rounded_flower(
+                    petals   = petals,
+                    distance = distance,
+                    radius   = radius,
+                    width    = width
+                );
+            circle(expand);
+        }
 }
 
-module fillet() {
-    r = 20;
-    h = height;
-    translate([0, 0, h / 2]) scale([1, 1, 1.2]) sphere(r = r * 1.25);
+// Clipping ellipsoid (not a true fillet).
+module fillet(
+    radius       = 20,
+    total_height = height,
+    z_stretch    = 1.2,
+    sphere_scale = 1.25
+) {
+    translate([0, 0, total_height / 2])
+        scale([1, 1, z_stretch])
+            sphere(r = radius * sphere_scale);
 }
 
+// Clipping torus.
+module donut(
+    total_height = height,
+    ring_radius  = 39,
+    tube_ratio   = 1.75
+) {
+    tube_radius = total_height / tube_ratio;
 
-module donut() {
-    h = height;
-    r = h / 1.75;
-    translate([0, 0, h / 2])
-    rotate_extrude() {
-    translate([39, 0, 0])
-        circle(r = r);
-    }
+    translate([0, 0, total_height / 2])
+        rotate_extrude()
+            translate([ring_radius, 0, 0])
+                circle(r = tube_radius);
 }
 
-color("red") intersection() {
-    fillet();
-    spiral(-.7);
-}
-/*
-color("yellow") difference() {
-    c = 1.5;
-    r = 21;
+// Chamfered cylindrical shell.
+module outer_shell(
+    chamfer      = 1.5,
+    radius       = 21,
+    total_height = height
+) {
     union() {
-        cylinder(r1 = r - c, r2 = r, h = c);
-        translate([0, 0, c]) cylinder(r = r, h = height - c * 2);
-        translate([0, 0, height - c]) cylinder(r1 = r, r2 = r - c, h = c);
+        cylinder(r1 = radius - chamfer, r2 = radius, h = chamfer);
+        translate([0, 0, chamfer])
+            cylinder(r = radius, h = total_height - chamfer * 2);
+        translate([0, 0, total_height - chamfer])
+            cylinder(r1 = radius, r2 = radius - chamfer, h = chamfer);
     }
-    donut();
-    spiral();
 }
-*/
+
+// ===========================================================================
+// Assembly
+// ===========================================================================
+
+module fidget_body(spiral_shrink = -0.7) {
+    color("red")
+        intersection() {
+            fillet();
+            spiral(shrink = spiral_shrink);
+        }
+}
+
+module fidget_shell() {
+    color("yellow")
+        difference() {
+            outer_shell();
+            donut();
+            spiral();
+        }
+}
+
+fidget_body();
+fidget_shell();
