@@ -154,4 +154,4 @@ module fidget_shell() {
 }
 
 fidget_body();
-//fidget_shell();
+fidget_shell();
