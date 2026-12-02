@@ -26,34 +26,77 @@ ring_radius  = 39;
 tube_ratio   = 1.8;
 shell_radius = 21;
 
+// --- Flower profile option -------------------------------------------------
+// Fillet algorithm of the 2D flower, overridden by the variants:
+//   "branch" -> one fillet per petal+spoke: neighbouring petals never merge.
+//   "flower" -> legacy single fillet, frozen: identical profile to the v1
+//               shells already printed. Do not change it.
+fillet_scope = "branch";
+
 // ===========================================================================
 // 2D profiles
 // ===========================================================================
 
+// One petal with its spoke, the petal axis at angle theta. Shared by both
+// fillet strategies; the central core is added separately.
+module floret(
+    distance = petal_distance,
+    radius   = petal_radius,
+    width    = petal_width,
+    theta    = 0
+) {
+    translate([sin(theta) * distance, cos(theta) * distance, 0])
+        circle(radius);
+
+    // The square is aligned with the petal axis.
+    rotate((90 - theta) % 360)
+        square([distance * 2, width], center = true);
+}
+
 // Flower: one circle per petal + square spokes, plus a central core.
+// Kept as-is: the "flower" strategy must reproduce the printed v1 profile.
 module flower(
     petals   = petal_count,
     distance = petal_distance,
     radius   = petal_radius,
     width    = petal_width
 ) {
-    for (i = [0 : petals - 1]) {
-        theta       = 360 * i / petals;
-        petal_angle = (90 - theta) % 360;
-
-        translate([sin(theta) * distance, cos(theta) * distance, 0])
-            circle(radius);
-
-        // The square is aligned with the petal axis.
-        rotate(petal_angle)
-            square([distance * 2, width], center = true);
-    }
+    for (i = [0 : petals - 1])
+        floret(distance, radius, width, theta = 360 * i / petals);
 
     circle(radius);
 }
 
-// Rounded flower: morphological closing (dilation then erosion).
-// clip_radius is just a clipping disk, not the flower radius.
+// Fillet of the given shape(s): inverted Minkowski, i.e. morphological
+// closing with a disk of radius `erosion`. `dilation` compensates so the
+// outline does not move (keep dilation == erosion).
+// clip_radius only bounds the intermediate complement, not the result.
+module filleted(
+    dilation    = 1,
+    erosion     = 1,
+    clip_radius = 30
+) {
+    difference() {
+        circle(clip_radius);
+
+        minkowski() {
+            difference() {
+                circle(clip_radius);
+                offset(dilation) union() children();
+            }
+            circle(erosion);
+        }
+    }
+}
+
+// Rounded flower.
+//   "branch": the closing disk only sees one branch, so it can only round
+//     that branch's junctions (petal/spoke/core). Applied to the whole flower
+//     instead, it bridges any gap narrower than ~2 * erosion and welds
+//     neighbouring petals as soon as
+//         2 * distance * sin(180 / petals) - 2 * radius  <  ~2 * erosion
+//     (with the defaults: from petal_radius ~ 4.85).
+//   "flower": legacy closing over the whole flower, see fillet_scope.
 module rounded_flower(
     clip_radius = 30,
     dilation    = 1,
@@ -63,17 +106,21 @@ module rounded_flower(
     radius      = petal_radius,
     width       = petal_width
 ) {
-    difference() {
-        circle(clip_radius);
-
-        minkowski() {
-            difference() {
-                circle(clip_radius);
-                offset(dilation)
-                    flower(petals, distance, radius, width);
-            }
-            circle(erosion);
+    if (fillet_scope == "branch") {
+        // Explicit union: callers may wrap the result in intersection().
+        union() {
+            for (i = [0 : petals - 1])
+                filleted(dilation, erosion, clip_radius) {
+                    floret(distance, radius, width, theta = 360 * i / petals);
+                    circle(radius);
+                }
         }
+    } else if (fillet_scope == "flower") {
+        filleted(dilation, erosion, clip_radius)
+            flower(petals, distance, radius, width);
+    } else {
+        assert(false, str("fillet_scope must be \"branch\" or \"flower\", got \"",
+                          fillet_scope, "\""));
     }
 }
 

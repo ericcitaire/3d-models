@@ -18,4 +18,8 @@ ring_radius  = 39;    // v2: 41
 tube_ratio   = 1.8;   // v2: 1.75
 shell_radius = 21;    // v2: 22
 
+// v1 shells are already printed: keep the exact flower profile they were
+// cut with, even though it lets the fillet run into the gaps between petals.
+fillet_scope = "flower";
+
 build(part);

@@ -18,4 +18,9 @@ ring_radius  = 41;    // v1: 39
 tube_ratio   = 1.75;  // v1: 1.80
 shell_radius = 22;    // v1: 21
 
+// v2 has no printed parts to stay compatible with: use the profile that does
+// not weld neighbouring petals (petal_radius 4.8 is already past the limit of
+// the legacy profile).
+fillet_scope = "branch";
+
 build(part);
