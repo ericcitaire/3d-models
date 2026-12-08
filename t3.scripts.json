@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "scripts": [
+    { "id": "fidget-stl", "name": "Fidget STL", "command": "just fidget", "icon": "build", "runOnWorktreeCreate": false },
+    { "id": "fidget-2d-check", "name": "Fidget 2D check", "command": "just fidget-2d", "icon": "test", "runOnWorktreeCreate": false },
+    { "id": "preview-png", "name": "Preview PNG", "command": "just preview", "icon": "play", "runOnWorktreeCreate": false }
+  ]
+}
