@@ -12,7 +12,7 @@ include <fidget-lib.scad>
 part = "all";
 
 // --- Variations vs v1 ------------------------------------------------------
-petal_radius = 4.8;   // v1: 4.5
+petal_radius = 5;   // v1: 4.5
 twist        = -220;  // v1: -300
 ring_radius  = 41;    // v1: 39
 tube_ratio   = 1.75;  // v1: 1.80

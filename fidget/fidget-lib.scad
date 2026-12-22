@@ -197,7 +197,7 @@ module outer_shell(
 // Assembly
 // ===========================================================================
 
-module fidget_body(spiral_shrink = -0.75) {
+module fidget_body(spiral_shrink = -.75) {
     color("red")
         intersection() {
             fillet();
@@ -205,12 +205,12 @@ module fidget_body(spiral_shrink = -0.75) {
         }
 }
 
-module fidget_shell() {
+module fidget_shell(spiral_shrink = .10) {
     color("yellow")
         difference() {
             outer_shell(shell_radius = shell_radius);
             donut(ring_radius = ring_radius, tube_ratio = tube_ratio);
-            spiral(twist = twist, radius = petal_radius);
+            spiral(shrink = spiral_shrink, twist = twist, radius = petal_radius);
         }
 }
 
