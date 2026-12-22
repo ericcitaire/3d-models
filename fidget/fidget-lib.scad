@@ -197,7 +197,7 @@ module outer_shell(
 // Assembly
 // ===========================================================================
 
-module fidget_body(spiral_shrink = -.75) {
+module fidget_body(spiral_shrink = -.80) {
     color("red")
         intersection() {
             fillet();
